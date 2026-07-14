@@ -7,6 +7,7 @@
 import Base from "../layouts/Base.astro";
 import JsonLd from "../components/JsonLd.astro";
 import FaqSection from "../components/FaqSection.astro";
+import SizeCalculator from "../components/SizeCalculator.astro";
 import { SITE } from "../../site.config.mjs";
 
 const faqItems = [
@@ -30,15 +31,9 @@ const faqItems = [
   <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{SITE.name}</h1>
   <p class="mt-2 max-w-2xl text-(--color-fg-muted)">{SITE.description}</p>
 
-  <!-- ══════════ TOOL AREA (replaced at P4 per spec.md) ══════════ -->
-  <section
-    id="tool"
-    aria-label="Tool"
-    class="mt-8 rounded-xl border border-(--color-border) bg-(--color-bg-subtle) p-8 text-center"
-  >
-    <p class="text-(--color-fg-muted)">
-      Tool placeholder — implemented at build phase (P4) per <code>spec.md</code>.
-    </p>
+  <!-- ══════════ TOOL AREA (spec.md §3 F-01…F-13) ══════════ -->
+  <section id="tool" aria-label="Monitor size calculator" class="mt-8">
+    <SizeCalculator />
   </section>
   <!-- ══════════ /TOOL AREA ══════════ -->
 

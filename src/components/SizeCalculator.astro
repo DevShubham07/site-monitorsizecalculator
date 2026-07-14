@@ -1,0 +1,600 @@
+---
+/**
+ * The core tool (spec.md §3 F-01…F-13, §7 island plan).
+ * A single vanilla <script> island — no React, no new dependency (§7 decision).
+ * The comparison table (F-07) is pre-rendered here at BUILD time from the same
+ * `screen-math` module the live script uses, so it ships in static HTML with
+ * no hydration cost; the script only toggles a highlight class on it.
+ *
+ * Reused as-is on P5 landing pages via `prefillDiagonal` / `prefillRatio`
+ * (spec §7 "shared partial reused by landing pages").
+ */
+import { dimensionsFromDiagonal, roundHalfUp2 } from "../lib/screen-math";
+
+export interface Props {
+  prefillDiagonal?: number;
+  prefillRatio?: "16:9" | "16:10" | "21:9" | "32:9" | "4:3";
+}
+
+// Default diagonal (27") is not specified by spec.md — chosen because it is
+// the size most frequently used as the worked example throughout spec §6/§10
+// (FAQ Q1, the primary landing page, most acceptance pairs). Default ratio
+// (16:9) and default unit (in) ARE spec-mandated (§10 F-10: "defaults (in, 16:9)").
+const { prefillDiagonal = 27, prefillRatio = "16:9" } = Astro.props;
+
+// F-07 / F-12 — the hard-coded size/ratio conventions from spec §5, shared
+// between the comparison table and the quick-select chips (single source).
+const COMPARISON_ROWS: { diagonal: number; ratio: [number, number] }[] = [
+  { diagonal: 21.5, ratio: [16, 9] },
+  { diagonal: 24, ratio: [16, 9] },
+  { diagonal: 27, ratio: [16, 9] },
+  { diagonal: 32, ratio: [16, 9] },
+  { diagonal: 34, ratio: [21, 9] },
+  { diagonal: 38, ratio: [21, 9] },
+  { diagonal: 49, ratio: [32, 9] },
+];
+
+function fmt(n: number): string {
+  return roundHalfUp2(n).toFixed(2);
+}
+
+const comparisonData = COMPARISON_ROWS.map(({ diagonal, ratio }) => {
+  const d = dimensionsFromDiagonal(diagonal, ratio[0], ratio[1]);
+  return {
+    diagonal,
+    ratioLabel: `${ratio[0]}:${ratio[1]}`,
+    widthIn: fmt(d.widthIn),
+    widthCm: fmt(d.widthCm),
+    heightIn: fmt(d.heightIn),
+    heightCm: fmt(d.heightCm),
+    areaSqIn: fmt(d.areaSqIn),
+    areaSqCm: fmt(d.areaSqCm),
+  };
+});
+---
+
+<div id="msc-calculator" data-prefill-diagonal={prefillDiagonal} data-prefill-ratio={prefillRatio}>
+  <div class="grid gap-6 md:grid-cols-2">
+    <!-- ══════════ Inputs ══════════ -->
+    <div class="space-y-5">
+      <div>
+        <label for="msc-diagonal" class="block text-sm font-medium">Diagonal size</label>
+        <div class="mt-1.5 flex gap-2">
+          <input
+            id="msc-diagonal"
+            name="diagonal"
+            type="number"
+            inputmode="decimal"
+            step="any"
+            class="w-full rounded-md border border-(--color-border) bg-(--color-bg) px-3 py-2 text-(--color-fg) focus-visible:outline-2 focus-visible:outline-(--color-accent) focus-visible:outline-offset-2"
+          />
+          <div role="group" aria-label="Diagonal unit" class="flex shrink-0 overflow-hidden rounded-md border border-(--color-border)">
+            <button
+              type="button"
+              id="msc-unit-in"
+              data-unit="in"
+              aria-pressed="true"
+              class="px-3 py-2 text-sm font-medium bg-(--color-accent) text-(--color-accent-fg) focus-visible:outline-2 focus-visible:outline-(--color-accent) focus-visible:outline-offset-2"
+              >in</button
+            >
+            <button
+              type="button"
+              id="msc-unit-cm"
+              data-unit="cm"
+              aria-pressed="false"
+              class="border-l border-(--color-border) px-3 py-2 text-sm font-medium hover:bg-(--color-bg-subtle) focus-visible:outline-2 focus-visible:outline-(--color-accent) focus-visible:outline-offset-2"
+              >cm</button
+            >
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label for="msc-ratio" class="block text-sm font-medium">Aspect ratio</label>
+        <select
+          id="msc-ratio"
+          name="ratio"
+          class="mt-1.5 w-full rounded-md border border-(--color-border) bg-(--color-bg) px-3 py-2 text-(--color-fg) focus-visible:outline-2 focus-visible:outline-(--color-accent) focus-visible:outline-offset-2"
+        >
+          <option value="16:9">16:9 (widescreen)</option>
+          <option value="16:10">16:10</option>
+          <option value="21:9">21:9 (ultrawide)</option>
+          <option value="32:9">32:9 (superwide)</option>
+          <option value="4:3">4:3 (classic)</option>
+          <option value="custom">Custom…</option>
+        </select>
+      </div>
+
+      <div id="msc-custom-wrap" hidden class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="msc-custom-w" class="block text-sm font-medium">Ratio width (W)</label>
+          <input
+            id="msc-custom-w"
+            name="customW"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step="any"
+            value="16"
+            class="mt-1.5 w-full rounded-md border border-(--color-border) bg-(--color-bg) px-3 py-2 text-(--color-fg) focus-visible:outline-2 focus-visible:outline-(--color-accent) focus-visible:outline-offset-2"
+          />
+        </div>
+        <div>
+          <label for="msc-custom-h" class="block text-sm font-medium">Ratio height (H)</label>
+          <input
+            id="msc-custom-h"
+            name="customH"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step="any"
+            value="9"
+            class="mt-1.5 w-full rounded-md border border-(--color-border) bg-(--color-bg) px-3 py-2 text-(--color-fg) focus-visible:outline-2 focus-visible:outline-(--color-accent) focus-visible:outline-offset-2"
+          />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="msc-res-w" class="block text-sm font-medium">
+            Horizontal resolution <span class="font-normal text-(--color-fg-muted)">(optional)</span>
+          </label>
+          <input
+            id="msc-res-w"
+            name="resW"
+            type="number"
+            inputmode="numeric"
+            min="1"
+            step="1"
+            placeholder="e.g. 2560"
+            class="mt-1.5 w-full rounded-md border border-(--color-border) bg-(--color-bg) px-3 py-2 text-(--color-fg) focus-visible:outline-2 focus-visible:outline-(--color-accent) focus-visible:outline-offset-2"
+          />
+        </div>
+        <div>
+          <label for="msc-res-h" class="block text-sm font-medium">
+            Vertical resolution <span class="font-normal text-(--color-fg-muted)">(optional)</span>
+          </label>
+          <input
+            id="msc-res-h"
+            name="resH"
+            type="number"
+            inputmode="numeric"
+            min="1"
+            step="1"
+            placeholder="e.g. 1440"
+            class="mt-1.5 w-full rounded-md border border-(--color-border) bg-(--color-bg) px-3 py-2 text-(--color-fg) focus-visible:outline-2 focus-visible:outline-(--color-accent) focus-visible:outline-offset-2"
+          />
+        </div>
+      </div>
+
+      <div>
+        <p class="text-sm font-medium">Quick sizes</p>
+        <div class="mt-1.5 flex flex-wrap gap-2">
+          {
+            comparisonData.map((row) => (
+              <button
+                type="button"
+                class="msc-chip rounded-full border border-(--color-border) px-3 py-1.5 text-sm hover:bg-(--color-bg-subtle) focus-visible:outline-2 focus-visible:outline-(--color-accent) focus-visible:outline-offset-2"
+                data-diagonal={row.diagonal}
+                data-ratio={row.ratioLabel}
+                aria-label={`Set diagonal to ${row.diagonal} inches, ${row.ratioLabel}`}
+              >
+                {row.diagonal}″
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ Outputs ══════════ -->
+    <div class="space-y-4">
+      <div
+        id="msc-message"
+        role="alert"
+        aria-live="assertive"
+        class="hidden rounded-md border px-3 py-2 text-sm"
+      ></div>
+
+      <dl
+        id="msc-results"
+        aria-live="polite"
+        class="grid grid-cols-1 gap-3 rounded-xl border border-(--color-border) bg-(--color-bg-subtle) p-5 sm:grid-cols-2"
+      >
+        <div>
+          <dt class="text-xs font-medium tracking-wide text-(--color-fg-muted) uppercase">Width</dt>
+          <dd id="msc-width" class="mt-0.5 text-lg font-semibold tabular-nums">—</dd>
+        </div>
+        <div>
+          <dt class="text-xs font-medium tracking-wide text-(--color-fg-muted) uppercase">Height</dt>
+          <dd id="msc-height" class="mt-0.5 text-lg font-semibold tabular-nums">—</dd>
+        </div>
+        <div>
+          <dt class="text-xs font-medium tracking-wide text-(--color-fg-muted) uppercase">Area</dt>
+          <dd id="msc-area" class="mt-0.5 text-lg font-semibold tabular-nums">—</dd>
+        </div>
+        <div>
+          <dt class="text-xs font-medium tracking-wide text-(--color-fg-muted) uppercase">PPI</dt>
+          <dd id="msc-ppi" class="mt-0.5 text-lg font-semibold tabular-nums">enter a resolution</dd>
+        </div>
+      </dl>
+      <p class="text-xs text-(--color-fg-muted)">
+        Diagonal is measured across the active display area only (bezel excluded) — the industry
+        convention for quoted monitor sizes.
+      </p>
+    </div>
+  </div>
+
+  <!-- ══════════ F-07 Comparison table (pre-rendered, static) ══════════ -->
+  <div class="mt-10">
+    <h2 class="text-xl font-semibold tracking-tight">Common monitor sizes compared</h2>
+    <div
+      role="region"
+      aria-label="Common monitor size comparison table, scrollable"
+      tabindex="0"
+      class="mt-3 overflow-x-auto rounded-xl border border-(--color-border) focus-visible:outline-2 focus-visible:outline-(--color-accent)"
+    >
+      <table class="w-full min-w-[640px] border-collapse text-sm">
+        <caption class="sr-only">
+          Width, height and area for common monitor diagonal sizes, computed at each row's stated
+          aspect ratio.
+        </caption>
+        <thead>
+          <tr class="border-b border-(--color-border) bg-(--color-bg-subtle) text-left">
+            <th scope="col" class="px-3 py-2 font-medium">Diagonal</th>
+            <th scope="col" class="px-3 py-2 font-medium">Ratio</th>
+            <th scope="col" class="px-3 py-2 font-medium">Width</th>
+            <th scope="col" class="px-3 py-2 font-medium">Height</th>
+            <th scope="col" class="px-3 py-2 font-medium">Area</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            comparisonData.map((row) => (
+              <tr
+                class="msc-row border-b border-(--color-border) last:border-0"
+                data-diagonal={row.diagonal}
+                data-ratio={row.ratioLabel}
+              >
+                <th scope="row" class="px-3 py-2 font-medium">
+                  {row.diagonal}″
+                </th>
+                <td class="px-3 py-2">{row.ratioLabel}</td>
+                <td class="px-3 py-2 tabular-nums">
+                  {row.widthIn} in / {row.widthCm} cm
+                </td>
+                <td class="px-3 py-2 tabular-nums">
+                  {row.heightIn} in / {row.heightCm} cm
+                </td>
+                <td class="px-3 py-2 tabular-nums">
+                  {row.areaSqIn} sq in / {row.areaSqCm} cm²
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-2 text-xs text-(--color-fg-muted)">
+      Honesty note: some 38″ and 49″ ultrawide panels ship at slightly non-nominal ratios in the
+      real world (e.g. a 3840×1600 38″ panel is closer to 24:10 than 21:9). Each row is labelled
+      with the ratio it is computed at — the numbers are exact <em>for that stated ratio</em>; this
+      tool never claims to know a specific product's true panel ratio.
+    </p>
+  </div>
+</div>
+
+<style>
+  .msc-row--match {
+    background-color: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  }
+  #msc-message.msc-message--error {
+    border-color: #ee0000;
+    color: #ee0000;
+    background-color: color-mix(in srgb, #ee0000 8%, transparent);
+  }
+  #msc-message.msc-message--warning {
+    border-color: #f5a623;
+    color: #ab570a;
+    background-color: color-mix(in srgb, #f5a623 12%, transparent);
+  }
+  .dark #msc-message.msc-message--warning {
+    color: #f5a623;
+  }
+</style>
+
+<script>
+  import { dimensionsFromDiagonal, ppi as computePpi, inToCm, cmToIn, roundHalfUp2 } from "../lib/screen-math";
+
+  type Unit = "in" | "cm";
+  type RatioKey = "16:9" | "16:10" | "21:9" | "32:9" | "4:3" | "custom";
+
+  const RATIO_PRESETS: Record<Exclude<RatioKey, "custom">, [number, number]> = {
+    "16:9": [16, 9],
+    "16:10": [16, 10],
+    "21:9": [21, 9],
+    "32:9": [32, 9],
+    "4:3": [4, 3],
+  };
+
+  const STORAGE_KEY = "msc:prefs";
+
+  interface Prefs {
+    unit: Unit;
+    ratioPreset: RatioKey;
+    customW: number;
+    customH: number;
+  }
+
+  function loadPrefs(): Partial<Prefs> {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return typeof parsed === "object" && parsed !== null ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function savePrefs(prefs: Prefs) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+    } catch {
+      // private-mode / storage-blocked — silently no-op (spec F-10)
+    }
+  }
+
+  function fmt(n: number): string {
+    return roundHalfUp2(n).toFixed(2);
+  }
+
+  function init() {
+    const root = document.getElementById("msc-calculator");
+    if (!root) return;
+
+    const diagonalInput = document.getElementById("msc-diagonal") as HTMLInputElement;
+    const unitInBtn = document.getElementById("msc-unit-in") as HTMLButtonElement;
+    const unitCmBtn = document.getElementById("msc-unit-cm") as HTMLButtonElement;
+    const ratioSelect = document.getElementById("msc-ratio") as HTMLSelectElement;
+    const customWrap = document.getElementById("msc-custom-wrap") as HTMLDivElement;
+    const customW = document.getElementById("msc-custom-w") as HTMLInputElement;
+    const customH = document.getElementById("msc-custom-h") as HTMLInputElement;
+    const resW = document.getElementById("msc-res-w") as HTMLInputElement;
+    const resH = document.getElementById("msc-res-h") as HTMLInputElement;
+    const message = document.getElementById("msc-message") as HTMLDivElement;
+    const widthOut = document.getElementById("msc-width") as HTMLElement;
+    const heightOut = document.getElementById("msc-height") as HTMLElement;
+    const areaOut = document.getElementById("msc-area") as HTMLElement;
+    const ppiOut = document.getElementById("msc-ppi") as HTMLElement;
+    const rows = Array.from(document.querySelectorAll<HTMLTableRowElement>(".msc-row"));
+
+    if (
+      !diagonalInput ||
+      !unitInBtn ||
+      !unitCmBtn ||
+      !ratioSelect ||
+      !customWrap ||
+      !customW ||
+      !customH ||
+      !resW ||
+      !resH ||
+      !message ||
+      !widthOut ||
+      !heightOut ||
+      !areaOut ||
+      !ppiOut
+    ) {
+      return;
+    }
+
+    let unit: Unit = "in";
+
+    // ── Defaults from props, then override with persisted prefs (F-10) ──
+    const prefillDiagonal = Number(root.dataset.prefillDiagonal) || 27;
+    const prefillRatio = (root.dataset.prefillRatio as RatioKey) || "16:9";
+
+    diagonalInput.value = String(prefillDiagonal);
+    ratioSelect.value = prefillRatio;
+
+    const prefs = loadPrefs();
+    if (prefs.unit === "in" || prefs.unit === "cm") unit = prefs.unit;
+    if (
+      prefs.ratioPreset &&
+      (prefs.ratioPreset === "custom" || prefs.ratioPreset in RATIO_PRESETS)
+    ) {
+      ratioSelect.value = prefs.ratioPreset;
+    }
+    if (typeof prefs.customW === "number" && prefs.customW > 0) customW.value = String(prefs.customW);
+    if (typeof prefs.customH === "number" && prefs.customH > 0) customH.value = String(prefs.customH);
+
+    // Diagonal is stored/entered in inches internally; if the restored unit
+    // is cm, display the default diagonal converted to cm (F-01).
+    if (unit === "cm") {
+      diagonalInput.value = fmt(inToCm(prefillDiagonal));
+    }
+
+    function setUnitUI() {
+      unitInBtn.setAttribute("aria-pressed", String(unit === "in"));
+      unitCmBtn.setAttribute("aria-pressed", String(unit === "cm"));
+      unitInBtn.classList.toggle("bg-(--color-accent)", unit === "in");
+      unitInBtn.classList.toggle("text-(--color-accent-fg)", unit === "in");
+      unitCmBtn.classList.toggle("bg-(--color-accent)", unit === "cm");
+      unitCmBtn.classList.toggle("text-(--color-accent-fg)", unit === "cm");
+    }
+    setUnitUI();
+
+    function toggleCustomVisibility() {
+      customWrap.hidden = ratioSelect.value !== "custom";
+    }
+    toggleCustomVisibility();
+
+    function persist() {
+      savePrefs({
+        unit,
+        ratioPreset: ratioSelect.value as RatioKey,
+        customW: Number(customW.value) || 16,
+        customH: Number(customH.value) || 9,
+      });
+    }
+
+    function showMessage(text: string, kind: "error" | "warning" | "none") {
+      message.classList.remove("msc-message--error", "msc-message--warning");
+      if (kind === "none") {
+        message.textContent = "";
+        message.classList.add("hidden");
+        return;
+      }
+      message.textContent = text;
+      message.classList.remove("hidden");
+      message.classList.add(kind === "error" ? "msc-message--error" : "msc-message--warning");
+    }
+
+    function setInvalid(el: HTMLInputElement, invalid: boolean) {
+      if (invalid) {
+        el.setAttribute("aria-invalid", "true");
+        el.setAttribute("aria-describedby", "msc-message");
+      } else {
+        el.removeAttribute("aria-invalid");
+        el.removeAttribute("aria-describedby");
+      }
+    }
+
+    function clearRowHighlight() {
+      for (const row of rows) row.classList.remove("msc-row--match");
+    }
+
+    function highlightMatch(diagonalIn: number, ratioLabel: string) {
+      clearRowHighlight();
+      for (const row of rows) {
+        const rowDiagonal = Number(row.dataset.diagonal);
+        if (row.dataset.ratio === ratioLabel && Math.abs(rowDiagonal - diagonalIn) < 0.005) {
+          row.classList.add("msc-row--match");
+          return;
+        }
+      }
+    }
+
+    function compute() {
+      const raw = diagonalInput.value.trim();
+      const diagonalRaw = raw === "" ? NaN : Number(raw);
+
+      setInvalid(diagonalInput, false);
+      setInvalid(customW, false);
+      setInvalid(customH, false);
+
+      // F-08 — reject zero/negative/empty/non-numeric diagonal.
+      if (!Number.isFinite(diagonalRaw) || diagonalRaw <= 0) {
+        setInvalid(diagonalInput, true);
+        showMessage("Enter a positive diagonal", "error");
+        widthOut.textContent = "—";
+        heightOut.textContent = "—";
+        areaOut.textContent = "—";
+        ppiOut.textContent = "—";
+        clearRowHighlight();
+        return;
+      }
+
+      let ratioW: number;
+      let ratioH: number;
+      let ratioLabel: string;
+
+      if (ratioSelect.value === "custom") {
+        ratioW = Number(customW.value);
+        ratioH = Number(customH.value);
+        ratioLabel = "custom";
+        if (!(ratioW > 0) || !(ratioH > 0)) {
+          setInvalid(customW, true);
+          setInvalid(customH, true);
+          showMessage("Both ratio values must be greater than 0", "error");
+          widthOut.textContent = "—";
+          heightOut.textContent = "—";
+          areaOut.textContent = "—";
+          ppiOut.textContent = "—";
+          clearRowHighlight();
+          return;
+        }
+      } else {
+        const preset = RATIO_PRESETS[ratioSelect.value as Exclude<RatioKey, "custom">];
+        ratioW = preset[0];
+        ratioH = preset[1];
+        ratioLabel = ratioSelect.value;
+      }
+
+      const diagonalIn = unit === "cm" ? cmToIn(diagonalRaw) : diagonalRaw;
+      const dims = dimensionsFromDiagonal(diagonalIn, ratioW, ratioH);
+
+      widthOut.textContent = `${fmt(dims.widthIn)} in / ${fmt(dims.widthCm)} cm`;
+      heightOut.textContent = `${fmt(dims.heightIn)} in / ${fmt(dims.heightCm)} cm`;
+      areaOut.textContent = `${fmt(dims.areaSqIn)} sq in / ${fmt(dims.areaSqCm)} cm²`;
+
+      // F-06 — PPI only when both resolution fields are present and positive.
+      const pxW = resW.value.trim() === "" ? NaN : Number(resW.value);
+      const pxH = resH.value.trim() === "" ? NaN : Number(resH.value);
+      if (Number.isFinite(pxW) && Number.isFinite(pxH) && pxW > 0 && pxH > 0) {
+        ppiOut.textContent = `${fmt(computePpi(pxW, pxH, diagonalIn))} PPI`;
+      } else {
+        ppiOut.textContent = "enter a resolution";
+      }
+
+      // F-09 — absurd-value warning (diagonal strictly > 200 inches).
+      if (diagonalIn > 200) {
+        showMessage("Unusually large for a monitor — double-check your input.", "warning");
+      } else {
+        showMessage("", "none");
+      }
+
+      highlightMatch(diagonalIn, ratioLabel);
+      persist();
+    }
+
+    // ── F-11: live recalculation on every input/change, no submit ──
+    diagonalInput.addEventListener("input", compute);
+    customW.addEventListener("input", compute);
+    customH.addEventListener("input", compute);
+    resW.addEventListener("input", compute);
+    resH.addEventListener("input", compute);
+    ratioSelect.addEventListener("change", () => {
+      toggleCustomVisibility();
+      compute();
+    });
+
+    unitInBtn.addEventListener("click", () => {
+      if (unit === "in") return;
+      const raw = diagonalInput.value.trim();
+      const val = raw === "" ? NaN : Number(raw);
+      if (Number.isFinite(val) && val > 0) diagonalInput.value = fmt(cmToIn(val));
+      unit = "in";
+      setUnitUI();
+      compute();
+    });
+    unitCmBtn.addEventListener("click", () => {
+      if (unit === "cm") return;
+      const raw = diagonalInput.value.trim();
+      const val = raw === "" ? NaN : Number(raw);
+      if (Number.isFinite(val) && val > 0) diagonalInput.value = fmt(inToCm(val));
+      unit = "cm";
+      setUnitUI();
+      compute();
+    });
+
+    // ── F-12: quick-select chips ──
+    document.querySelectorAll<HTMLButtonElement>(".msc-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const chipDiagonal = Number(chip.dataset.diagonal);
+        const chipRatio = chip.dataset.ratio as RatioKey;
+        unit = "in";
+        setUnitUI();
+        diagonalInput.value = String(chipDiagonal);
+        ratioSelect.value = chipRatio;
+        toggleCustomVisibility();
+        compute();
+      });
+    });
+
+    compute();
+  }
+
+  init();
+  document.addEventListener("astro:page-load", init);
+</script>
