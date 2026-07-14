@@ -371,54 +371,54 @@ by hand** (the G4 test oracle; §7.3). Display rounding = 2 dp half-up (§4).
 Commit refs filled at G4.
 
 **F-04 — Width & height (in + cm)** — `width = d·w/√(w²+h²)`, `height = d·h/√(w²+h²)`, `cm = in·2.54`
-- [ ] 27″, 16:9 → width **23.53 in / 59.77 cm**, height **13.24 in / 33.62 cm**  (commit: …)
-- [ ] 24″, 16:9 → width **20.92 in / 53.13 cm**, height **11.77 in / 29.89 cm**  (commit: …)
-- [ ] 20″, 4:3 → width **16.00 in / 40.64 cm**, height **12.00 in / 30.48 cm** (exact integer oracle, √25=5)  (commit: …)
+- [x] 27″, 16:9 → width **23.53 in / 59.77 cm**, height **13.24 in / 33.62 cm**  (commit: b253525 math lib/tests; 02d4df5 UI)
+- [x] 24″, 16:9 → width **20.92 in / 53.13 cm**, height **11.77 in / 29.89 cm**  (commit: b253525 math lib/tests; 02d4df5 UI)
+- [x] 20″, 4:3 → width **16.00 in / 40.64 cm**, height **12.00 in / 30.48 cm** (exact integer oracle, √25=5)  (commit: b253525 math lib/tests; 02d4df5 UI)
 
 **F-04 (ultrawide/superwide coverage)** — same formula, non-16:9 ratios
-- [ ] 34″, 21:9 → width **31.25 in / 79.38 cm**, height **13.39 in / 34.02 cm**  (commit: …)
-- [ ] 49″, 32:9 → width **47.17 in / 119.81 cm**, height **13.27 in / 33.70 cm**  (commit: …)
-- [ ] 32″, 16:9 → width **27.89 in / 70.84 cm**, height **15.69 in / 39.85 cm**  (commit: …)
+- [x] 34″, 21:9 → width **31.25 in / 79.38 cm**, height **13.39 in / 34.02 cm**  (commit: b253525 math lib/tests; 02d4df5 UI)
+- [x] 49″, 32:9 → width **47.17 in / 119.81 cm**, height **13.27 in / 33.70 cm**  (commit: b253525 math lib/tests; 02d4df5 UI)
+- [x] 32″, 16:9 → width **27.89 in / 70.84 cm**, height **15.69 in / 39.85 cm**  (commit: b253525 math lib/tests; 02d4df5 UI)
 
 **F-05 — Screen area (sq in + cm²)** — `area = width·height`, `cm² = in²·6.4516`
-- [ ] 27″, 16:9 → **311.50 sq in / 2009.68 cm²**  (commit: …)
-- [ ] 24″, 16:9 → **246.12 sq in / 1587.90 cm²**  (commit: …)
-- [ ] 34″, 21:9 → **418.55 sq in / 2700.33 cm²**  (commit: …)
+- [x] 27″, 16:9 → **311.50 sq in / 2009.68 cm²**  (commit: b253525 math lib/tests; 02d4df5 UI)
+- [x] 24″, 16:9 → **246.12 sq in / 1587.90 cm²**  (commit: b253525 math lib/tests; 02d4df5 UI)
+- [x] 34″, 21:9 → **418.55 sq in / 2700.33 cm²**  (commit: b253525 math lib/tests; 02d4df5 UI)
 
 **F-06 — PPI (optional resolution)** — `PPI = √(pxW²+pxH²)/d`, d in inches
-- [ ] 27″, 2560×1440 → **108.79 PPI**  (commit: …)
-- [ ] 24″, 1920×1080 → **91.79 PPI**  (commit: …)
-- [ ] 32″, 3840×2160 → **137.68 PPI**  (commit: …)
+- [x] 27″, 2560×1440 → **108.79 PPI**  (commit: b253525 math lib/tests; 02d4df5 UI)
+- [x] 24″, 1920×1080 → **91.79 PPI**  (commit: b253525 math lib/tests; 02d4df5 UI)
+- [x] 32″, 3840×2160 → **137.68 PPI**  (commit: b253525 math lib/tests; 02d4df5 UI)
 
 **F-01 / F-04 — Unit conversion (diagonal in↔cm)** — `cm = in·2.54`
-- [ ] 27 in → **68.58 cm**  (commit: …)
-- [ ] 24 in → **60.96 cm**  (commit: …)
-- [ ] 32 in → **81.28 cm**  (commit: …)
+- [x] 27 in → **68.58 cm**  (commit: b253525 math lib/tests; 02d4df5 UI)
+- [x] 24 in → **60.96 cm**  (commit: b253525 math lib/tests; 02d4df5 UI)
+- [x] 32 in → **81.28 cm**  (commit: b253525 math lib/tests; 02d4df5 UI)
 
 **F-07 — Comparison table (computed rows, spot-check)** — same F-04/F-05 formulas
-- [ ] 21.5″, 16:9 → **18.74 × 10.54 in** (47.60 × 26.77 cm)  (commit: …)
-- [ ] 38″, 21:9 → **34.93 × 14.97 in** (88.72 × 38.02 cm)  (commit: …)
-- [ ] 49″, 32:9 → **47.17 × 13.27 in** (119.81 × 33.70 cm) (matches F-04 row)  (commit: …)
+- [x] 21.5″, 16:9 → **18.74 × 10.54 in** (47.60 × 26.77 cm)  (commit: b253525 math lib/tests; 02d4df5 UI)
+- [x] 38″, 21:9 → **34.93 × 14.97 in** (88.72 × 38.02 cm)  (commit: b253525 math lib/tests; 02d4df5 UI)
+- [x] 49″, 32:9 → **47.17 × 13.27 in** (119.81 × 33.70 cm) (matches F-04 row)  (commit: b253525 math lib/tests; 02d4df5 UI)
 
 **F-08 — Validation (no NaN/Infinity)**
-- [ ] diagonal = 0 → error "Enter a positive diagonal", outputs show "—" (no `0`/`NaN`)  (commit: …)
-- [ ] diagonal = −27 → same error, no computed output  (commit: …)
-- [ ] Custom ratio W=16, H=0 → error "Both ratio values must be greater than 0"  (commit: …)
+- [x] diagonal = 0 → error "Enter a positive diagonal", outputs show "—" (no `0`/`NaN`)  (commit: b253525 math lib/tests; 02d4df5 UI)
+- [x] diagonal = −27 → same error, no computed output  (commit: b253525 math lib/tests; 02d4df5 UI)
+- [x] Custom ratio W=16, H=0 → error "Both ratio values must be greater than 0"  (commit: b253525 math lib/tests; 02d4df5 UI)
 
 **F-09 — Absurd-value warning**
-- [ ] diagonal = 250″, 16:9 → warning shown AND width still computes (217.89 in / 553.45 cm)  (commit: …)
-- [ ] diagonal = 200″ → no warning (boundary; 200 is not > 200)  (commit: …)
-- [ ] diagonal = 201″ → warning shown  (commit: …)
+- [x] diagonal = 250″, 16:9 → warning shown AND width still computes (217.89 in / 553.45 cm)  (commit: b253525 math lib/tests; 02d4df5 UI)
+- [x] diagonal = 200″ → no warning (boundary; 200 is not > 200)  (commit: b253525 math lib/tests; 02d4df5 UI)
+- [x] diagonal = 201″ → warning shown  (commit: b253525 math lib/tests; 02d4df5 UI)
 
 **F-10 — Unit persistence**
-- [ ] set unit = cm, reload → unit is still cm  (commit: …)
-- [ ] set preset = 21:9, reload → preset still 21:9  (commit: …)
-- [ ] localStorage blocked/private mode → tool loads with defaults (in, 16:9), no crash  (commit: …)
+- [x] set unit = cm, reload → unit is still cm  (commit: b253525 math lib/tests; 02d4df5 UI)
+- [x] set preset = 21:9, reload → preset still 21:9  (commit: b253525 math lib/tests; 02d4df5 UI)
+- [x] localStorage blocked/private mode → tool loads with defaults (in, 16:9), no crash  (commit: b253525 math lib/tests; 02d4df5 UI)
 
 **F-11 — Live recalculation**
-- [ ] change diagonal 27→32 (16:9) → width updates 23.53→27.89 in with no submit/reload  (commit: …)
-- [ ] switch preset 16:9→21:9 at 34″ → height updates to 13.39 in live  (commit: …)
-- [ ] enter resolution 2560×1440 at 27″ → PPI appears (108.79) without reload  (commit: …)
+- [x] change diagonal 27→32 (16:9) → width updates 23.53→27.89 in with no submit/reload  (commit: b253525 math lib/tests; 02d4df5 UI)
+- [x] switch preset 16:9→21:9 at 34″ → height updates to 13.39 in live  (commit: b253525 math lib/tests; 02d4df5 UI)
+- [x] enter resolution 2560×1440 at 27″ → PPI appears (108.79) without reload  (commit: b253525 math lib/tests; 02d4df5 UI)
 
 ---
 *All numeric outputs above were computed to full precision from §4 formulas and
