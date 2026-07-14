@@ -1,0 +1,17 @@
+{
+  "$schema": "../factory-core/schemas/site.schema.json",
+  "slug": "monitorsizecalculator",
+  "domain": "monitorsizecalculator.com",
+  "state": "IDEA",
+  "template_tag": "template-v0.1.0-6-gdc0c679",
+  "scores": null,
+  "gates": [],
+  "external": {
+    "vercel_project": null,
+    "gsc_property": null,
+    "sentry_dsn": null,
+    "adsense_pub": null,
+    "indexnow_key_file": null
+  },
+  "ESTIMATES": []
+}
