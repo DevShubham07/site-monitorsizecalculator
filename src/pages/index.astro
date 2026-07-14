@@ -1,29 +1,100 @@
 ---
 /**
- * Home page: tool above the fold + ≥600-word SEO copy slot + visible FAQ.
- * At P4 (build phase) the TOOL AREA below is replaced by the site's actual
- * tool per spec.md; the copy and FAQ are filled at P5 per the keyword map.
+ * Home page: tool above the fold + ≥600-word SEO copy + visible FAQ (P5/P6).
+ * Main keyword "screen size calculator" (spec.md §6, amended per g1-evidence.md);
+ * primary supporting keyword "monitor size calculator" (site name/H1/domain).
+ * Every number below is computed at build time from `screen-math` — never
+ * hand-typed — per spec §4/§10.
  */
 import Base from "../layouts/Base.astro";
 import JsonLd from "../components/JsonLd.astro";
 import FaqSection from "../components/FaqSection.astro";
 import SizeCalculator from "../components/SizeCalculator.astro";
+import { dimensionsFromDiagonal, ppi as computePpi, roundHalfUp2 } from "../lib/screen-math";
 import { SITE } from "../../site.config.mjs";
+
+function fmt(n: number): string {
+  return roundHalfUp2(n).toFixed(2);
+}
+
+// Worked examples used in the copy + FAQ — all computed here, not memorized.
+const d27 = dimensionsFromDiagonal(27, 16, 9);
+const d24 = dimensionsFromDiagonal(24, 16, 9);
+const d32 = dimensionsFromDiagonal(32, 16, 9);
+const d34 = dimensionsFromDiagonal(34, 21, 9);
+
+const ppi27_1440p = computePpi(2560, 1440, 27);
+const ppi32_1080p = computePpi(1920, 1080, 32);
+
+const areaDiffPct = ((d27.areaSqIn - d24.areaSqIn) / d24.areaSqIn) * 100;
+
+const title = "Monitor & Screen Size Calculator – Width, Height, PPI";
+const description =
+  "Free screen size calculator: enter a diagonal and aspect ratio for exact width, height, area and PPI in inches and cm, plus a monitor size comparison table.";
+
+const landingPages = [
+  { href: "/27-inch-monitor-dimensions/", label: "27 inch monitor dimensions" },
+  { href: "/24-inch-monitor-dimensions/", label: "24 inch monitor dimensions" },
+  { href: "/32-inch-monitor-dimensions/", label: "32 inch monitor dimensions" },
+  { href: "/34-inch-ultrawide-monitor-dimensions/", label: "34 inch ultrawide monitor dimensions" },
+  { href: "/monitor-size-comparison/", label: "Monitor size comparison (24 vs 27 vs 32 vs 34)" },
+  { href: "/monitor-ppi-calculator/", label: "Monitor PPI calculator" },
+  { href: "/monitor-size-in-cm/", label: "Monitor size in cm converter" },
+];
 
 const faqItems = [
   {
-    question: `What is ${SITE.name}?`,
-    answer:
-      "This is placeholder FAQ content. It is replaced at P5 with real questions harvested from keyword research (Ahrefs Questions tab + People Also Ask).",
+    question: "How wide is a 27 inch monitor?",
+    answer: `A 27-inch monitor at the standard 16:9 aspect ratio is ${fmt(d27.widthIn)} in (${fmt(d27.widthCm)} cm) wide and ${fmt(d27.heightIn)} in (${fmt(d27.heightCm)} cm) tall. Those figures come straight from the calculator above using the Pythagorean relationship between diagonal, width and height — see our dedicated 27 inch monitor dimensions page for the full breakdown.`,
   },
   {
-    question: "Is this tool free?",
-    answer: "Yes — every tool built from this template is free to use, with no sign-up required.",
+    question: "What are the dimensions of a 24-inch monitor?",
+    answer: `At 16:9, a 24-inch monitor measures ${fmt(d24.widthIn)} × ${fmt(d24.heightIn)} in (${fmt(d24.widthCm)} × ${fmt(d24.heightCm)} cm). That makes it noticeably narrower and shorter than a 27-inch screen, even though the diagonal only differs by 3 inches.`,
+  },
+  {
+    question: "How big is a 32-inch monitor?",
+    answer: `A 32-inch, 16:9 monitor works out to ${fmt(d32.widthIn)} × ${fmt(d32.heightIn)} in (${fmt(d32.widthCm)} × ${fmt(d32.heightCm)} cm), with a screen area of about ${fmt(d32.areaSqIn)} sq in. It's a meaningful step up in both width and vertical real estate from a 27-inch screen.`,
+  },
+  {
+    question: "How many cm is a 24 inch monitor?",
+    answer: `The 24-inch diagonal itself is ${fmt(24 * 2.54)} cm. At 16:9 that diagonal produces a screen ${fmt(d24.widthCm)} cm wide and ${fmt(d24.heightCm)} cm tall — see our monitor size in cm converter for every common size.`,
+  },
+  {
+    question: "Is a 32 inch monitor too big for gaming?",
+    answer: `It depends on resolution and viewing distance, not diagonal alone. A 32-inch panel at 1080p works out to roughly ${fmt(ppi32_1080p)} PPI — noticeably softer than a 27-inch 1440p panel at about ${fmt(ppi27_1440p)} PPI — so competitive players often prefer higher resolutions at that size to keep pixel density up. Neither choice is objectively "too big"; it's a sharpness and desk-space trade-off you can check with the PPI field above.`,
+  },
+  {
+    question: "Is monitor size measured diagonally, and does it include the bezel?",
+    answer: "Yes. Monitor size is always the diagonal of the active display area, measured corner to corner, and it excludes the bezel (the plastic or metal frame around the screen). That convention is exactly why the diagonal alone doesn't tell you the physical width or height — you also need the aspect ratio, which is what this calculator supplies.",
+  },
+  {
+    question: "How far should I sit from a 27 inch monitor?",
+    answer: "A common rule of thumb is roughly an arm's length, about 20–28 inches (50–70 cm), adjusted for your resolution and eyesight. We don't yet offer a dedicated viewing-distance calculator (it's planned), but the PPI output above is a useful proxy: higher PPI tolerates closer seating without visible pixels.",
+  },
+  {
+    question: "Why does a 34-inch ultrawide feel smaller than a 27-inch 16:9 monitor?",
+    answer: `Because height, not diagonal, drives how "tall" a screen feels — and a 34-inch 21:9 ultrawide is only ${fmt(d34.heightIn)} in tall versus ${fmt(d27.heightIn)} in for a 27-inch 16:9 screen. Nearly identical vertical space; the extra 7 inches of diagonal is almost entirely added width, which is why an ultrawide upgrade rarely feels as dramatic as the diagonal number suggests.`,
+  },
+  {
+    question: "Is 1080p resolution good enough on a 32 inch monitor?",
+    answer: `At 32 inches, 1920×1080 works out to about ${fmt(ppi32_1080p)} PPI, well below the roughly ${fmt(ppi27_1440p)} PPI you'd get from a 27-inch monitor at 1440p. Text and icons will look visibly softer up close; 1080p at 32 inches is more comfortable at a longer viewing distance or for content where sharpness matters less than screen size.`,
+  },
+  {
+    question: "How much desk space does a 32 or 34 inch monitor need?",
+    answer: `Allow at least ${fmt(d32.widthCm)} cm of width for a 32-inch 16:9 monitor, or ${fmt(d34.widthCm)} cm for a 34-inch 21:9 ultrawide — both figures for the panel only. Stand footprint and depth vary by product and aren't something this calculator can compute, since they depend on the specific mount, not the screen geometry.`,
+  },
+  {
+    question: "What monitor size should I get for my viewing distance?",
+    answer: "As a starting point, closer desk distances (under 24 inches / 60 cm) suit 24–27-inch screens, while 30–32-inch and ultrawide panels are more comfortable a bit farther back. We treat this qualitatively for now — a dedicated viewing-distance calculator is planned as a future addition to this site.",
+  },
+  {
+    question: "What is the screen area difference between a 24 and 27 inch monitor?",
+    answer: `A 24-inch 16:9 screen has about ${fmt(d24.areaSqIn)} sq in of area; a 27-inch 16:9 screen has about ${fmt(d27.areaSqIn)} sq in — roughly ${areaDiffPct.toFixed(1)}% more area from just 3 extra inches of diagonal, because screen area scales with the square of the diagonal. See the full monitor size comparison for every common size side by side.`,
   },
 ];
 ---
 
-<Base title={SITE.name} description={SITE.description}>
+<Base title={title} description={description}>
   <Fragment slot="head">
     <JsonLd organization />
   </Fragment>
@@ -37,14 +108,115 @@ const faqItems = [
   </section>
   <!-- ══════════ /TOOL AREA ══════════ -->
 
-  <!-- ══════════ SEO COPY (≥600 words, filled at P5) ══════════ -->
-  <article class="prose-custom mt-12 max-w-none">
-    <h2 class="text-2xl font-semibold tracking-tight">About this tool</h2>
-    <p class="mt-3 text-(--color-fg-muted)">
-      Placeholder copy. At P5 this section receives at least 600 words of genuinely useful
-      explanatory content (how the tool works, accuracy notes, use cases) written around the
-      keyword map — pure tool pages without textual content rarely rank.
-    </p>
+  <!-- ══════════ SEO COPY (≥600 words) ══════════ -->
+  <article class="prose-custom mt-12 max-w-none space-y-8">
+    <header>
+      <h2 class="text-2xl font-semibold tracking-tight">
+        A screen size calculator that shows the actual math
+      </h2>
+      <p class="mt-3 text-(--color-fg-muted)">
+        Manufacturers only ever advertise one number: the diagonal, like "27 inch" or "34 inch
+        ultrawide." That single figure doesn't tell you how wide the panel actually is, how much
+        desk space it needs, how tall it stands, or how sharp the picture will look — those all
+        depend on the aspect ratio and, for sharpness, the resolution too. This screen size
+        calculator (also usable as a monitor size calculator or monitor dimensions calculator)
+        takes the diagonal and aspect ratio you enter and returns the real physical width, height,
+        area, and pixel density, instantly and without a page reload.
+      </p>
+    </header>
+
+    <section>
+      <h3 class="text-xl font-semibold tracking-tight">How the math works</h3>
+      <p class="mt-3 text-(--color-fg-muted)">
+        A monitor's screen is a rectangle, and its diagonal is the hypotenuse of the right triangle
+        formed by its width and height. That means the same relationship behind the Pythagorean
+        theorem — a² + b² = c² — governs screen geometry: if the aspect ratio is w:h, the width and
+        height are proportional to w and h, and the diagonal is proportional to √(w² + h²). Solve
+        for that proportionality constant and you get the two formulas driving every result above:
+        width = diagonal × w ÷ √(w² + h²), and height = diagonal × h ÷ √(w² + h²). Multiply width by
+        height and you get the screen area. Take a concrete example: a 27-inch, 16:9 monitor has
+        w = 16 and h = 9, so √(w² + h²) = √337 ≈ 18.3576. That yields a width of {fmt(d27.widthIn)}{" "}
+        in and a height of {fmt(d27.heightIn)} in — exactly what the calculator shows for those
+        inputs. Every ratio preset (16:9, 16:10, 21:9, 32:9, 4:3) and any custom W:H you type in
+        uses this exact same formula, which also functions as a general-purpose aspect ratio
+        calculator for screens.
+      </p>
+    </section>
+
+    <section>
+      <h3 class="text-xl font-semibold tracking-tight">Inches, centimetres, and why the numbers match exactly</h3>
+      <p class="mt-3 text-(--color-fg-muted)">
+        The inch is not an estimate — it's defined as exactly 2.54 cm by international agreement,
+        so converting between units never introduces rounding error beyond the 2-decimal display
+        rounding this tool applies everywhere. Toggle the unit buttons above and the diagonal field
+        converts in place rather than simply relabelling itself, and every width, height, and area
+        output shows both inches and centimetres side by side. That matters if you're shopping from
+        a metric-market retailer, comparing a monitor's specs across regions, or just prefer to
+        think in centimetres — a 24-inch monitor, for instance, has a diagonal of exactly{" "}
+        {fmt(24 * 2.54)} cm, no approximation involved.
+      </p>
+    </section>
+
+    <section>
+      <h3 class="text-xl font-semibold tracking-tight">What PPI means, and how to use it</h3>
+      <p class="mt-3 text-(--color-fg-muted)">
+        Pixels per inch (PPI) measures how densely a screen's pixels are packed, and it's the
+        number that actually determines how sharp text and images look — not diagonal size alone.
+        Enter your monitor's horizontal and vertical resolution alongside the diagonal and this
+        monitor PPI calculator computes it as the diagonal pixel count (√(horizontal² + vertical²))
+        divided by the diagonal in inches. As a rough practical guide: below roughly 90 PPI, pixels
+        can start to become individually visible at typical desk distances; the 100–140 PPI range
+        (a 27-inch monitor at 1440p lands around {fmt(ppi27_1440p)} PPI) reads as comfortably sharp
+        for most desk work; and 4K resolution on a 27-inch panel pushes well past 160 PPI, which is
+        why the same resolution can look noticeably softer on a larger screen — a 32-inch monitor
+        running plain 1080p sits at only about {fmt(ppi32_1080p)} PPI.
+      </p>
+    </section>
+
+    <section>
+      <h3 class="text-xl font-semibold tracking-tight">Reading the comparison table</h3>
+      <p class="mt-3 text-(--color-fg-muted)">
+        Below the calculator inputs sits a table of common monitor sizes — 21.5, 24, 27, and 32
+        inch at 16:9; 34 and 38 inch at 21:9; and 49 inch at 32:9 — with width, height, and area
+        computed by the same formulas as the interactive tool above, not scraped from any
+        manufacturer spec sheet. Whatever diagonal and ratio you enter, the matching row (if there
+        is one) is highlighted automatically, so you can see at a glance how your monitor stacks up
+        against the sizes retailers sell most often. For a deeper side-by-side, including dedicated
+        24-vs-27 and 27-vs-32 breakdowns, see the full monitor size comparison page.
+      </p>
+    </section>
+
+    <section>
+      <h3 class="text-xl font-semibold tracking-tight">A note on honesty: nominal vs. real-world ratios</h3>
+      <p class="mt-3 text-(--color-fg-muted)">
+        Every number this tool produces is exact for the aspect ratio it's told to use — but not
+        every real monitor ships at a perfectly "nominal" ratio. Some 38-inch and 49-inch ultrawide
+        panels use resolutions like 3840×1600 that are closer to 24:10 than the marketed 21:9. This
+        calculator never claims to know your exact panel's true ratio; it computes precisely for
+        whatever ratio you select, and the comparison table labels each row with the ratio it was
+        computed at so you can judge for yourself. If in doubt, check your specific model's
+        resolution and use the custom ratio fields above.
+      </p>
+    </section>
+
+    <section>
+      <h3 class="text-xl font-semibold tracking-tight">Common monitor sizes</h3>
+      <p class="mt-3 text-(--color-fg-muted)">
+        Jump straight to a size-specific breakdown, including desk-space guidance and comparisons
+        to neighboring sizes:
+      </p>
+      <ul class="mt-3 grid grid-cols-1 gap-x-6 gap-y-1 text-(--color-fg-muted) sm:grid-cols-2">
+        {
+          landingPages.map((p) => (
+            <li>
+              <a href={p.href} class="text-(--color-accent) underline-offset-2 hover:underline">
+                {p.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
   </article>
   <!-- ══════════ /SEO COPY ══════════ -->
 
