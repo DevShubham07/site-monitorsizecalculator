@@ -1,0 +1,93 @@
+---
+/**
+ * Landing page — target keyword "32 inch monitor dimensions" (spec.md §2/§6,
+ * keyword-research.json landing_pages[2]). Numbers computed at build time
+ * from `screen-math`.
+ */
+import Base from "../layouts/Base.astro";
+import JsonLd from "../components/JsonLd.astro";
+import { dimensionsFromDiagonal, ppi as computePpi, roundHalfUp2 } from "../lib/screen-math";
+
+function fmt(n: number): string {
+  return roundHalfUp2(n).toFixed(2);
+}
+
+const d32 = dimensionsFromDiagonal(32, 16, 9);
+const d27 = dimensionsFromDiagonal(27, 16, 9);
+const d34 = dimensionsFromDiagonal(34, 21, 9);
+const ppi32_1080p = computePpi(1920, 1080, 32);
+const ppi32_4k = computePpi(3840, 2160, 32);
+
+const title = "32 Inch Monitor Dimensions (Width, Height, cm)";
+const description =
+  "32 inch monitor dimensions at 16:9: exact width, height and area in inches and cm, computed live, plus desk-space and gaming notes.";
+---
+
+<Base title={title} description={description}>
+  <Fragment slot="head">
+    <JsonLd breadcrumbs={[{ name: "Home", path: "/" }, { name: "32 Inch Monitor Dimensions" }]} />
+  </Fragment>
+
+  <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">32 Inch Monitor Dimensions</h1>
+
+  <dl class="mt-6 grid grid-cols-1 gap-3 rounded-xl border border-(--color-border) bg-(--color-bg-subtle) p-5 sm:grid-cols-2">
+    <div>
+      <dt class="text-xs font-medium tracking-wide text-(--color-fg-muted) uppercase">Width</dt>
+      <dd class="mt-0.5 text-lg font-semibold tabular-nums">{fmt(d32.widthIn)} in / {fmt(d32.widthCm)} cm</dd>
+    </div>
+    <div>
+      <dt class="text-xs font-medium tracking-wide text-(--color-fg-muted) uppercase">Height</dt>
+      <dd class="mt-0.5 text-lg font-semibold tabular-nums">{fmt(d32.heightIn)} in / {fmt(d32.heightCm)} cm</dd>
+    </div>
+    <div>
+      <dt class="text-xs font-medium tracking-wide text-(--color-fg-muted) uppercase">Area</dt>
+      <dd class="mt-0.5 text-lg font-semibold tabular-nums">{fmt(d32.areaSqIn)} sq in / {fmt(d32.areaSqCm)} cm²</dd>
+    </div>
+    <div>
+      <dt class="text-xs font-medium tracking-wide text-(--color-fg-muted) uppercase">Diagonal</dt>
+      <dd class="mt-0.5 text-lg font-semibold tabular-nums">32 in / {fmt(32 * 2.54)} cm</dd>
+    </div>
+  </dl>
+  <p class="mt-3 text-sm text-(--color-fg-muted)">
+    Figures shown are for the standard 16:9 aspect ratio, which is how most 32-inch monitors ship
+    (32-inch panels also exist at 21:9 and other ratios — use the custom fields above for those).
+    Diagonal is the active display area only, bezel excluded.
+  </p>
+
+  <article class="prose-custom mt-10 max-w-none space-y-5 text-(--color-fg-muted)">
+    <p>
+      A 32-inch, 16:9 monitor measures {fmt(d32.widthIn)} in ({fmt(d32.widthCm)} cm) wide by{" "}
+      {fmt(d32.heightIn)} in ({fmt(d32.heightCm)} cm) tall, with a total screen area of about{" "}
+      {fmt(d32.areaSqIn)} sq in ({fmt(d32.areaSqCm)} cm²). That's a substantial monitor by desktop
+      standards — meaningfully wider than the common 27-inch size, and tall enough that many users
+      prefer to sit a little farther back or angle the screen slightly to keep the whole picture in
+      comfortable view.
+    </p>
+    <p>
+      For desk planning, budget at least {fmt(d32.widthCm)} cm of clear width, plus the stand's own
+      footprint (which varies by model and isn't part of this diagonal-and-ratio calculation).
+      Compared to a 27-inch monitor at {fmt(d27.widthIn)} × {fmt(d27.heightIn)} in, a 32-inch screen
+      adds real width and height in both dimensions — not just a bigger diagonal number. It's also
+      close in raw width to a 34-inch, 21:9 ultrawide at {fmt(d34.widthIn)} in, even though the
+      ultrawide's height ({fmt(d34.heightIn)} in) stays closer to a 27-inch screen's.
+    </p>
+    <p>
+      Resolution matters more at 32 inches than at smaller sizes: plain 1920×1080 works out to only
+      about {fmt(ppi32_1080p)} PPI at this diagonal, which can look visibly soft up close, while 4K
+      (3840×2160) reaches a sharp {fmt(ppi32_4k)} PPI on the same panel. If sharpness for text and
+      detailed work matters to you, favor a higher resolution at this size — use the resolution
+      fields in the calculator above to check any specific panel before buying.
+    </p>
+    <p>
+      Comparing sizes or want the numbers for your own diagonal? Try the
+      <a href="/#tool" class="text-(--color-accent) underline-offset-2 hover:underline">calculator above</a>,
+      see the
+      <a href="/27-inch-monitor-dimensions/" class="text-(--color-accent) underline-offset-2 hover:underline">27 inch monitor dimensions</a>
+      page for the next size down, the
+      <a href="/34-inch-ultrawide-monitor-dimensions/" class="text-(--color-accent) underline-offset-2 hover:underline">34 inch ultrawide monitor dimensions</a>
+      page for an ultrawide alternative, or the full
+      <a href="/monitor-size-comparison/" class="text-(--color-accent) underline-offset-2 hover:underline">monitor size comparison</a>
+      table.
+    </p>
+  </article>
+</Base>

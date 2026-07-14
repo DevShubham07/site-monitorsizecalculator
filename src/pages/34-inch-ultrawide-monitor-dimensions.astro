@@ -1,0 +1,90 @@
+---
+/**
+ * Landing page — target keyword "34 inch ultrawide monitor dimensions"
+ * (spec.md §2/§6, keyword-research.json landing_pages[3]). Numbers computed
+ * at build time from `screen-math`.
+ */
+import Base from "../layouts/Base.astro";
+import JsonLd from "../components/JsonLd.astro";
+import { dimensionsFromDiagonal, roundHalfUp2 } from "../lib/screen-math";
+
+function fmt(n: number): string {
+  return roundHalfUp2(n).toFixed(2);
+}
+
+const d34 = dimensionsFromDiagonal(34, 21, 9);
+const d27 = dimensionsFromDiagonal(27, 16, 9);
+const d32 = dimensionsFromDiagonal(32, 16, 9);
+const heightDiffVs27 = d34.heightIn - d27.heightIn;
+
+const title = "34 Inch Ultrawide Monitor Dimensions Calculator";
+const description =
+  "34 inch ultrawide monitor dimensions at 21:9: exact width, height and area in inches and cm, computed live, and how it compares to 27 and 32 inch screens.";
+---
+
+<Base title={title} description={description}>
+  <Fragment slot="head">
+    <JsonLd breadcrumbs={[{ name: "Home", path: "/" }, { name: "34 Inch Ultrawide Monitor Dimensions" }]} />
+  </Fragment>
+
+  <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">34 Inch Ultrawide Monitor Dimensions</h1>
+
+  <dl class="mt-6 grid grid-cols-1 gap-3 rounded-xl border border-(--color-border) bg-(--color-bg-subtle) p-5 sm:grid-cols-2">
+    <div>
+      <dt class="text-xs font-medium tracking-wide text-(--color-fg-muted) uppercase">Width</dt>
+      <dd class="mt-0.5 text-lg font-semibold tabular-nums">{fmt(d34.widthIn)} in / {fmt(d34.widthCm)} cm</dd>
+    </div>
+    <div>
+      <dt class="text-xs font-medium tracking-wide text-(--color-fg-muted) uppercase">Height</dt>
+      <dd class="mt-0.5 text-lg font-semibold tabular-nums">{fmt(d34.heightIn)} in / {fmt(d34.heightCm)} cm</dd>
+    </div>
+    <div>
+      <dt class="text-xs font-medium tracking-wide text-(--color-fg-muted) uppercase">Area</dt>
+      <dd class="mt-0.5 text-lg font-semibold tabular-nums">{fmt(d34.areaSqIn)} sq in / {fmt(d34.areaSqCm)} cm²</dd>
+    </div>
+    <div>
+      <dt class="text-xs font-medium tracking-wide text-(--color-fg-muted) uppercase">Diagonal</dt>
+      <dd class="mt-0.5 text-lg font-semibold tabular-nums">34 in / {fmt(34 * 2.54)} cm</dd>
+    </div>
+  </dl>
+  <p class="mt-3 text-sm text-(--color-fg-muted)">
+    Figures shown are for the 21:9 aspect ratio nearly all 34-inch ultrawide monitors use. Diagonal
+    is the active display area only, bezel excluded — note some 34-inch panels run a slightly
+    different resolution than the nominal 21:9 (see the honesty note on the home page).
+  </p>
+
+  <article class="prose-custom mt-10 max-w-none space-y-5 text-(--color-fg-muted)">
+    <p>
+      A 34-inch, 21:9 ultrawide monitor measures {fmt(d34.widthIn)} in ({fmt(d34.widthCm)} cm) wide
+      by {fmt(d34.heightIn)} in ({fmt(d34.heightCm)} cm) tall, giving a screen area of about{" "}
+      {fmt(d34.areaSqIn)} sq in ({fmt(d34.areaSqCm)} cm²). The 21:9 ratio is what makes an ultrawide
+      an ultrawide: it stretches the same diagonal much further horizontally than the standard 16:9
+      ratio would, at the cost of relatively little extra height.
+    </p>
+    <p>
+      That trade-off is the key thing to understand before buying one: a 27-inch, 16:9 monitor is{" "}
+      {fmt(d27.heightIn)} in tall, only {fmt(Math.abs(heightDiffVs27))} in less than this 34-inch
+      ultrawide's {fmt(d34.heightIn)} in. Nearly all of the extra 7 inches of diagonal becomes
+      width, not height — which is exactly why a 34-inch ultrawide often feels closer to "a wider
+      27-inch monitor" in daily use than to a dramatically bigger screen, despite the larger
+      diagonal spec. It's also close in width to a 32-inch, 16:9 monitor at {fmt(d32.widthIn)} in,
+      but noticeably shorter top to bottom.
+    </p>
+    <p>
+      For desk planning, a 34-inch ultrawide needs at least {fmt(d34.widthCm)} cm of clear width —
+      more than most single monitors — so measure your desk before buying, particularly if you also
+      want side monitors or a keyboard tray with clearance. The extra width is the whole appeal for
+      multitasking (side-by-side documents, timelines, or multiple app panes) without the bezel gap
+      of a two-monitor setup.
+    </p>
+    <p>
+      Comparing this to other sizes, or want your own numbers? Try the
+      <a href="/#tool" class="text-(--color-accent) underline-offset-2 hover:underline">calculator above</a>
+      with a custom ratio, see the
+      <a href="/32-inch-monitor-dimensions/" class="text-(--color-accent) underline-offset-2 hover:underline">32 inch monitor dimensions</a>
+      page for a standard 16:9 alternative at similar width, or the full
+      <a href="/monitor-size-comparison/" class="text-(--color-accent) underline-offset-2 hover:underline">monitor size comparison</a>
+      table for every common size side by side.
+    </p>
+  </article>
+</Base>

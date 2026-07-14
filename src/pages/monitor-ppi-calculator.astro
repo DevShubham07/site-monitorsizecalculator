@@ -1,0 +1,107 @@
+---
+/**
+ * Landing page — target keyword "monitor ppi calculator" (spec.md §6
+ * supporting keyword #4; keyword-research.json landing_pages[5]). Per
+ * spec §9, this page does NOT duplicate the calculator island — it deep-
+ * links to the home tool's resolution inputs instead. Example PPI values
+ * are computed at build time from `screen-math`.
+ */
+import Base from "../layouts/Base.astro";
+import JsonLd from "../components/JsonLd.astro";
+import { ppi as computePpi, roundHalfUp2 } from "../lib/screen-math";
+
+function fmt(n: number): string {
+  return roundHalfUp2(n).toFixed(2);
+}
+
+const examples = [
+  { label: "24″", res: "1920×1080", value: computePpi(1920, 1080, 24) },
+  { label: "27″", res: "2560×1440", value: computePpi(2560, 1440, 27) },
+  { label: "27″", res: "3840×2160", value: computePpi(3840, 2160, 27) },
+  { label: "32″", res: "1920×1080", value: computePpi(1920, 1080, 32) },
+  { label: "32″", res: "3840×2160", value: computePpi(3840, 2160, 32) },
+  { label: "34″ (21:9)", res: "3440×1440", value: computePpi(3440, 1440, 34) },
+].map((e) => ({ ...e, ppi: fmt(e.value) }));
+
+const title = "Monitor PPI Calculator – Pixel Density by Size";
+const description =
+  "Monitor PPI calculator: see exact pixels-per-inch examples for common size and resolution pairs, and how diagonal, resolution and sharpness relate.";
+---
+
+<Base title={title} description={description}>
+  <Fragment slot="head">
+    <JsonLd breadcrumbs={[{ name: "Home", path: "/" }, { name: "Monitor PPI Calculator" }]} />
+  </Fragment>
+
+  <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Monitor PPI Calculator</h1>
+  <p class="mt-2 max-w-2xl text-(--color-fg-muted)">
+    Pixels per inch (PPI) — not diagonal size — is what actually determines how sharp a monitor
+    looks. Here's how it's calculated, with real examples, and where to compute your own.
+  </p>
+
+  <div
+    role="region"
+    aria-label="Example PPI values by size and resolution, scrollable"
+    tabindex="0"
+    class="mt-6 overflow-x-auto rounded-xl border border-(--color-border) focus-visible:outline-2 focus-visible:outline-(--color-accent)"
+  >
+    <table class="w-full min-w-[480px] border-collapse text-sm">
+      <caption class="sr-only">Example pixel density (PPI) by monitor size and resolution.</caption>
+      <thead>
+        <tr class="border-b border-(--color-border) bg-(--color-bg-subtle) text-left">
+          <th scope="col" class="px-3 py-2 font-medium">Size</th>
+          <th scope="col" class="px-3 py-2 font-medium">Resolution</th>
+          <th scope="col" class="px-3 py-2 font-medium">PPI</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          examples.map((row) => (
+            <tr class="border-b border-(--color-border) last:border-0">
+              <th scope="row" class="px-3 py-2 font-medium">{row.label}</th>
+              <td class="px-3 py-2">{row.res}</td>
+              <td class="px-3 py-2 tabular-nums">{row.ppi} PPI</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <article class="prose-custom mt-10 max-w-none space-y-5 text-(--color-fg-muted)">
+    <p>
+      PPI (pixels per inch) measures how densely a screen packs its pixels into its physical size.
+      It's computed from the resolution and the diagonal: first find the diagonal pixel count as{" "}
+      √(horizontal pixels² + vertical pixels²), the same Pythagorean relationship used for physical
+      screen dimensions — then divide by the diagonal length in inches. Two monitors with the same
+      resolution can have very different PPI if their diagonals differ, which is exactly what the
+      table above shows: 1920×1080 delivers a sharp {examples[0].ppi} PPI on a 24-inch panel but
+      only {examples[3].ppi} PPI once stretched across a 32-inch panel — the pixel count didn't
+      change, but the physical size it's spread over did.
+    </p>
+    <p>
+      Higher resolution restores sharpness at larger sizes: the same 32-inch panel running 4K
+      (3840×2160) instead of 1080p reaches {examples[4].ppi} PPI, well above the 27-inch 1440p
+      figure of {examples[1].ppi} PPI. As a rough guide, PPI in the 100–140 range reads as
+      comfortably sharp for desk work at typical viewing distances, while figures below roughly 90
+      PPI can show individually visible pixels up close. Ultrawide monitors follow the same math —
+      a 34-inch, 21:9 panel at 3440×1440 lands at {examples[5].ppi} PPI, similar sharpness to a
+      standard 27-inch monitor at 1440p.
+    </p>
+    <p>
+      To calculate PPI for your own monitor or a size you're considering, head to the
+      <a href="/#tool" class="text-(--color-accent) underline-offset-2 hover:underline">calculator above</a>
+      and fill in the diagonal, aspect ratio, and — in the optional resolution fields — the
+      horizontal and vertical pixel counts. PPI appears immediately alongside width, height and
+      area, with no page reload. We keep the calculator to a single instance on that page (spec
+      §9) rather than duplicating it here, so results always match the same live formula.
+    </p>
+    <p>
+      Curious how PPI plays out at specific common sizes? See the
+      <a href="/27-inch-monitor-dimensions/" class="text-(--color-accent) underline-offset-2 hover:underline">27 inch monitor dimensions</a>
+      page, or the full
+      <a href="/monitor-size-comparison/" class="text-(--color-accent) underline-offset-2 hover:underline">monitor size comparison</a>
+      for every common diagonal side by side.
+    </p>
+  </article>
+</Base>

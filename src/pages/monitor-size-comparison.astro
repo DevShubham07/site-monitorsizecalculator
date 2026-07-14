@@ -1,0 +1,160 @@
+---
+/**
+ * Landing page — target keyword "monitor size comparison" (24 vs 27 vs 32 vs
+ * 34), plus dedicated "24 vs 27 inch monitor" / "27 vs 32 inch monitor"
+ * sections (spec.md §6 supporting keywords #10-#12; keyword-research.json
+ * landing_pages[4]). The size/ratio list mirrors spec §5's conventions (the
+ * same list used by SizeCalculator.astro's comparison table) — redefined
+ * here rather than imported, since that list is local to the tool island.
+ * Every number is computed at build time from `screen-math`.
+ */
+import Base from "../layouts/Base.astro";
+import JsonLd from "../components/JsonLd.astro";
+import { dimensionsFromDiagonal, roundHalfUp2 } from "../lib/screen-math";
+
+function fmt(n: number): string {
+  return roundHalfUp2(n).toFixed(2);
+}
+
+// Spec §5 convention: [21.5:16:9, 24:16:9, 27:16:9, 32:16:9, 34:21:9, 38:21:9, 49:32:9]
+const SIZES: { diagonal: number; ratio: [number, number] }[] = [
+  { diagonal: 21.5, ratio: [16, 9] },
+  { diagonal: 24, ratio: [16, 9] },
+  { diagonal: 27, ratio: [16, 9] },
+  { diagonal: 32, ratio: [16, 9] },
+  { diagonal: 34, ratio: [21, 9] },
+  { diagonal: 38, ratio: [21, 9] },
+  { diagonal: 49, ratio: [32, 9] },
+];
+
+const rows = SIZES.map(({ diagonal, ratio }) => {
+  const d = dimensionsFromDiagonal(diagonal, ratio[0], ratio[1]);
+  return {
+    diagonal,
+    ratioLabel: `${ratio[0]}:${ratio[1]}`,
+    widthIn: fmt(d.widthIn),
+    widthCm: fmt(d.widthCm),
+    heightIn: fmt(d.heightIn),
+    heightCm: fmt(d.heightCm),
+    areaSqIn: fmt(d.areaSqIn),
+    areaSqCm: fmt(d.areaSqCm),
+  };
+});
+
+const d24 = dimensionsFromDiagonal(24, 16, 9);
+const d27 = dimensionsFromDiagonal(27, 16, 9);
+const d32 = dimensionsFromDiagonal(32, 16, 9);
+const areaDiff24v27Pct = ((d27.areaSqIn - d24.areaSqIn) / d24.areaSqIn) * 100;
+const areaDiff27v32Pct = ((d32.areaSqIn - d27.areaSqIn) / d27.areaSqIn) * 100;
+const widthDiff24v27 = d27.widthIn - d24.widthIn;
+const widthDiff27v32 = d32.widthIn - d27.widthIn;
+
+const title = "Monitor Size Comparison: 24 vs 27 vs 32 vs 34";
+const description =
+  "Monitor size comparison for every common diagonal — 21.5 to 49 inch — with exact width, height and area, plus dedicated 24 vs 27 and 27 vs 32 inch breakdowns.";
+---
+
+<Base title={title} description={description}>
+  <Fragment slot="head">
+    <JsonLd breadcrumbs={[{ name: "Home", path: "/" }, { name: "Monitor Size Comparison" }]} />
+  </Fragment>
+
+  <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Monitor Size Comparison</h1>
+  <p class="mt-2 max-w-2xl text-(--color-fg-muted)">
+    Every common monitor diagonal, side by side — width, height and area, computed for the ratio
+    each size conventionally ships at.
+  </p>
+
+  <div
+    role="region"
+    aria-label="Monitor size comparison table, scrollable"
+    tabindex="0"
+    class="mt-6 overflow-x-auto rounded-xl border border-(--color-border) focus-visible:outline-2 focus-visible:outline-(--color-accent)"
+  >
+    <table class="w-full min-w-[640px] border-collapse text-sm">
+      <caption class="sr-only">
+        Width, height and area for common monitor diagonal sizes, computed at each row's stated
+        aspect ratio.
+      </caption>
+      <thead>
+        <tr class="border-b border-(--color-border) bg-(--color-bg-subtle) text-left">
+          <th scope="col" class="px-3 py-2 font-medium">Diagonal</th>
+          <th scope="col" class="px-3 py-2 font-medium">Ratio</th>
+          <th scope="col" class="px-3 py-2 font-medium">Width</th>
+          <th scope="col" class="px-3 py-2 font-medium">Height</th>
+          <th scope="col" class="px-3 py-2 font-medium">Area</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((row) => (
+            <tr class="border-b border-(--color-border) last:border-0">
+              <th scope="row" class="px-3 py-2 font-medium">
+                {row.diagonal}″
+              </th>
+              <td class="px-3 py-2">{row.ratioLabel}</td>
+              <td class="px-3 py-2 tabular-nums">
+                {row.widthIn} in / {row.widthCm} cm
+              </td>
+              <td class="px-3 py-2 tabular-nums">
+                {row.heightIn} in / {row.heightCm} cm
+              </td>
+              <td class="px-3 py-2 tabular-nums">
+                {row.areaSqIn} sq in / {row.areaSqCm} cm²
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <article class="prose-custom mt-10 max-w-none space-y-8 text-(--color-fg-muted)">
+    <p>
+      All figures above come from the same formula the interactive calculator uses: width and
+      height are derived from the diagonal and aspect ratio via the Pythagorean relationship
+      (width = diagonal × w ÷ √(w² + h²)), and area is simply width times height. Nothing here is
+      scraped from a manufacturer spec sheet — every row is computed fresh at build time, so it's
+      exact for the stated ratio. Note that some 38-inch and 49-inch panels ship at slightly
+      non-nominal real-world ratios (closer to 24:10 than 21:9 for some 38-inch models) — see the
+      honesty note on the home page.
+    </p>
+
+    <section>
+      <h2 class="text-xl font-semibold tracking-tight text-(--color-fg)">24 vs 27 inch monitor</h2>
+      <p class="mt-3">
+        A 24-inch monitor measures {fmt(d24.widthIn)} × {fmt(d24.heightIn)} in
+        ({fmt(d24.widthCm)} × {fmt(d24.heightCm)} cm); a 27-inch monitor measures{" "}
+        {fmt(d27.widthIn)} × {fmt(d27.heightIn)} in ({fmt(d27.widthCm)} × {fmt(d27.heightCm)} cm) —
+        {" "}{fmt(widthDiff24v27)} in wider. The area difference is the more surprising number: the
+        27-inch screen has about {areaDiff24v27Pct.toFixed(1)}% more usable area than the 24-inch,
+        even though the diagonal only grew by 3 inches, because screen area scales with the square
+        of the diagonal. If your desk is tight on space, the 24-inch remains the more compact
+        choice; if you multitask across windows, the 27-inch's extra area is usually worth the
+        modest jump in footprint.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold tracking-tight text-(--color-fg)">27 vs 32 inch monitor</h2>
+      <p class="mt-3">
+        A 27-inch monitor measures {fmt(d27.widthIn)} × {fmt(d27.heightIn)} in; a 32-inch monitor
+        measures {fmt(d32.widthIn)} × {fmt(d32.heightIn)} in — {fmt(widthDiff27v32)} in wider and
+        proportionally taller too, for about {areaDiff27v32Pct.toFixed(1)}% more screen area. At 32
+        inches, resolution matters more for sharpness: plain 1080p spreads noticeably thinner across
+        the larger panel, so pairing a 32-inch monitor with 1440p or 4K keeps pixel density
+        comfortable — check the exact PPI for any resolution on the
+        <a href="/monitor-ppi-calculator/" class="text-(--color-accent) underline-offset-2 hover:underline">monitor PPI calculator</a>.
+      </p>
+    </section>
+
+    <p>
+      Want to compare your own diagonal and ratio? Use the
+      <a href="/#tool" class="text-(--color-accent) underline-offset-2 hover:underline">calculator above</a>,
+      or see dedicated breakdowns for the
+      <a href="/27-inch-monitor-dimensions/" class="text-(--color-accent) underline-offset-2 hover:underline">27 inch monitor</a>
+      and the
+      <a href="/34-inch-ultrawide-monitor-dimensions/" class="text-(--color-accent) underline-offset-2 hover:underline">34 inch ultrawide monitor</a>.
+    </p>
+  </article>
+</Base>

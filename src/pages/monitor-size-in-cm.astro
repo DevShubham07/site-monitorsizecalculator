@@ -1,0 +1,124 @@
+---
+/**
+ * Landing page — target keyword "monitor size in cm converter" (spec.md §6;
+ * keyword-research.json landing_pages[6]). Numbers computed at build time
+ * from `screen-math`.
+ */
+import Base from "../layouts/Base.astro";
+import JsonLd from "../components/JsonLd.astro";
+import { dimensionsFromDiagonal, roundHalfUp2 } from "../lib/screen-math";
+
+function fmt(n: number): string {
+  return roundHalfUp2(n).toFixed(2);
+}
+
+const SIZES: { diagonal: number; ratio: [number, number] }[] = [
+  { diagonal: 21.5, ratio: [16, 9] },
+  { diagonal: 24, ratio: [16, 9] },
+  { diagonal: 27, ratio: [16, 9] },
+  { diagonal: 32, ratio: [16, 9] },
+  { diagonal: 34, ratio: [21, 9] },
+  { diagonal: 38, ratio: [21, 9] },
+  { diagonal: 49, ratio: [32, 9] },
+];
+
+const rows = SIZES.map(({ diagonal, ratio }) => {
+  const d = dimensionsFromDiagonal(diagonal, ratio[0], ratio[1]);
+  return {
+    diagonal,
+    diagonalCm: fmt(diagonal * 2.54),
+    ratioLabel: `${ratio[0]}:${ratio[1]}`,
+    widthCm: fmt(d.widthCm),
+    heightCm: fmt(d.heightCm),
+    areaSqCm: fmt(d.areaSqCm),
+  };
+});
+
+const d24 = dimensionsFromDiagonal(24, 16, 9);
+
+const title = "Monitor Size in cm Converter – All Common Sizes";
+const description =
+  "Monitor size in cm converter for every common diagonal, 21.5 to 49 inch: exact width, height and area, computed from the exact 2.54 cm-per-inch definition.";
+---
+
+<Base title={title} description={description}>
+  <Fragment slot="head">
+    <JsonLd breadcrumbs={[{ name: "Home", path: "/" }, { name: "Monitor Size in cm" }]} />
+  </Fragment>
+
+  <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Monitor Size in cm</h1>
+  <p class="mt-2 max-w-2xl text-(--color-fg-muted)">
+    Every common monitor diagonal converted to centimetres, with the physical width, height and
+    area that go with it.
+  </p>
+
+  <div
+    role="region"
+    aria-label="Monitor size in centimetres table, scrollable"
+    tabindex="0"
+    class="mt-6 overflow-x-auto rounded-xl border border-(--color-border) focus-visible:outline-2 focus-visible:outline-(--color-accent)"
+  >
+    <table class="w-full min-w-[560px] border-collapse text-sm">
+      <caption class="sr-only">Monitor diagonal, width, height and area in centimetres by common size.</caption>
+      <thead>
+        <tr class="border-b border-(--color-border) bg-(--color-bg-subtle) text-left">
+          <th scope="col" class="px-3 py-2 font-medium">Diagonal (in)</th>
+          <th scope="col" class="px-3 py-2 font-medium">Diagonal (cm)</th>
+          <th scope="col" class="px-3 py-2 font-medium">Ratio</th>
+          <th scope="col" class="px-3 py-2 font-medium">Width (cm)</th>
+          <th scope="col" class="px-3 py-2 font-medium">Height (cm)</th>
+          <th scope="col" class="px-3 py-2 font-medium">Area (cm²)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((row) => (
+            <tr class="border-b border-(--color-border) last:border-0">
+              <th scope="row" class="px-3 py-2 font-medium">{row.diagonal}″</th>
+              <td class="px-3 py-2 tabular-nums">{row.diagonalCm} cm</td>
+              <td class="px-3 py-2">{row.ratioLabel}</td>
+              <td class="px-3 py-2 tabular-nums">{row.widthCm} cm</td>
+              <td class="px-3 py-2 tabular-nums">{row.heightCm} cm</td>
+              <td class="px-3 py-2 tabular-nums">{row.areaSqCm} cm²</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <article class="prose-custom mt-10 max-w-none space-y-5 text-(--color-fg-muted)">
+    <p>
+      Monitor sizes are marketed in inches almost everywhere, but the physical measurement that
+      matters for your desk — width, height, and diagonal — converts to centimetres by a fixed,
+      exact rule: 1 inch is defined as precisely 2.54 cm, not an estimate or a rounded figure. That
+      means a 24-inch monitor's diagonal is exactly {fmt(24 * 2.54)} cm, and at the standard 16:9
+      ratio its width and height come out to {fmt(d24.widthCm)} cm and{" "}
+      {fmt(d24.heightCm)} cm respectively — figures you can reproduce yourself with{" "}
+      diagonal (cm) = diagonal (in) × 2.54.
+    </p>
+    <p>
+      The table above lists every common retail size from 21.5 to 49 inches with the diagonal,
+      width, height, and area already converted to centimetres, using each size's conventional
+      aspect ratio. This is useful if you're shopping from a metric-market retailer, comparing specs
+      listed only in cm, or simply prefer to measure your desk in centimetres — 27-inch and 32-inch
+      monitors, the two most common desktop sizes, work out to {rows[2].widthCm} cm and{" "}
+      {rows[3].widthCm} cm wide respectively, both worth checking against your available desk space
+      before buying.
+    </p>
+    <p>
+      Area converts the same way, just squared: 1 square inch equals exactly 6.4516 square
+      centimetres (2.54²), which is how the area (cm²) column above was produced directly from each
+      row's width and height in centimetres — not as a separate, independently rounded conversion.
+    </p>
+    <p>
+      Need a size that isn't in the table, or want to enter a custom aspect ratio? Use the
+      <a href="/#tool" class="text-(--color-accent) underline-offset-2 hover:underline">calculator above</a>,
+      which converts between inches and centimetres live as you type. For size-specific detail, see
+      the
+      <a href="/24-inch-monitor-dimensions/" class="text-(--color-accent) underline-offset-2 hover:underline">24 inch monitor dimensions</a>
+      page or the full
+      <a href="/monitor-size-comparison/" class="text-(--color-accent) underline-offset-2 hover:underline">monitor size comparison</a>.
+    </p>
+  </article>
+</Base>

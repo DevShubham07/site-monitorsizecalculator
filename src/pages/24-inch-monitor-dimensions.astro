@@ -1,0 +1,90 @@
+---
+/**
+ * Landing page — target keyword "24 inch monitor dimensions" / "24 inch
+ * monitor dimensions in cm" (spec.md §2/§6, keyword-research.json
+ * landing_pages[1]). Numbers computed at build time from `screen-math`.
+ */
+import Base from "../layouts/Base.astro";
+import JsonLd from "../components/JsonLd.astro";
+import { dimensionsFromDiagonal, roundHalfUp2 } from "../lib/screen-math";
+
+function fmt(n: number): string {
+  return roundHalfUp2(n).toFixed(2);
+}
+
+const d24 = dimensionsFromDiagonal(24, 16, 9);
+const d27 = dimensionsFromDiagonal(27, 16, 9);
+const areaDiffPct = ((d27.areaSqIn - d24.areaSqIn) / d24.areaSqIn) * 100;
+
+const title = "24 Inch Monitor Dimensions in Inches and cm";
+const description =
+  "24 inch monitor dimensions at 16:9, in inches and cm: exact width, height, area and diagonal, computed live and compared to a 27 inch screen.";
+---
+
+<Base title={title} description={description}>
+  <Fragment slot="head">
+    <JsonLd breadcrumbs={[{ name: "Home", path: "/" }, { name: "24 Inch Monitor Dimensions" }]} />
+  </Fragment>
+
+  <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">24 Inch Monitor Dimensions</h1>
+
+  <dl class="mt-6 grid grid-cols-1 gap-3 rounded-xl border border-(--color-border) bg-(--color-bg-subtle) p-5 sm:grid-cols-2">
+    <div>
+      <dt class="text-xs font-medium tracking-wide text-(--color-fg-muted) uppercase">Width</dt>
+      <dd class="mt-0.5 text-lg font-semibold tabular-nums">{fmt(d24.widthIn)} in / {fmt(d24.widthCm)} cm</dd>
+    </div>
+    <div>
+      <dt class="text-xs font-medium tracking-wide text-(--color-fg-muted) uppercase">Height</dt>
+      <dd class="mt-0.5 text-lg font-semibold tabular-nums">{fmt(d24.heightIn)} in / {fmt(d24.heightCm)} cm</dd>
+    </div>
+    <div>
+      <dt class="text-xs font-medium tracking-wide text-(--color-fg-muted) uppercase">Area</dt>
+      <dd class="mt-0.5 text-lg font-semibold tabular-nums">{fmt(d24.areaSqIn)} sq in / {fmt(d24.areaSqCm)} cm²</dd>
+    </div>
+    <div>
+      <dt class="text-xs font-medium tracking-wide text-(--color-fg-muted) uppercase">Diagonal</dt>
+      <dd class="mt-0.5 text-lg font-semibold tabular-nums">24 in / {fmt(24 * 2.54)} cm</dd>
+    </div>
+  </dl>
+  <p class="mt-3 text-sm text-(--color-fg-muted)">
+    Figures shown are for the standard 16:9 aspect ratio — the ratio nearly every 24-inch office
+    and budget monitor ships at. Diagonal is the active display area only, bezel excluded.
+  </p>
+
+  <article class="prose-custom mt-10 max-w-none space-y-5 text-(--color-fg-muted)">
+    <p>
+      A 24-inch monitor is one of the most widely sold office and budget-gaming sizes, and at the
+      standard 16:9 ratio it measures {fmt(d24.widthIn)} in ({fmt(d24.widthCm)} cm) wide by{" "}
+      {fmt(d24.heightIn)} in ({fmt(d24.heightCm)} cm) tall. In metric terms, the diagonal itself is
+      exactly {fmt(24 * 2.54)} cm — an exact conversion, since 1 inch is defined as precisely 2.54
+      cm, not an approximation. Screen area comes out to {fmt(d24.areaSqIn)} sq in
+      ({fmt(d24.areaSqCm)} cm²), the number to reach for if you care about actual usable screen
+      real estate rather than the diagonal spec alone.
+    </p>
+    <p>
+      For desk planning, a 24-inch monitor needs at least {fmt(d24.widthCm)} cm of clear width,
+      making it one of the more compact choices for smaller desks, dual-monitor setups, or
+      secondary displays. Stepping up to a 27-inch monitor at {fmt(d27.widthIn)} ×{" "}
+      {fmt(d27.heightIn)} in gains you meaningfully more screen: the 27-inch panel has about{" "}
+      {areaDiffPct.toFixed(1)}% more total area than the 24-inch, despite only a 3-inch difference
+      in diagonal — because screen area scales with the square of the diagonal, not linearly with
+      it.
+    </p>
+    <p>
+      If you know your monitor's resolution, add it in the calculator above to see pixel density
+      (PPI) alongside these dimensions — a useful check for whether a given resolution will look
+      sharp at 24 inches before you buy. The comparison table on that page also lets you see the
+      24-inch row alongside every other common diagonal at a glance.
+    </p>
+    <p>
+      Looking for a different size, or the full metric conversion for every common monitor
+      diagonal? Try the
+      <a href="/#tool" class="text-(--color-accent) underline-offset-2 hover:underline">calculator above</a>
+      with your own numbers, see the
+      <a href="/27-inch-monitor-dimensions/" class="text-(--color-accent) underline-offset-2 hover:underline">27 inch monitor dimensions</a>
+      page for the next size up, or visit the
+      <a href="/monitor-size-in-cm/" class="text-(--color-accent) underline-offset-2 hover:underline">monitor size in cm converter</a>
+      for every common size in centimetres.
+    </p>
+  </article>
+</Base>
