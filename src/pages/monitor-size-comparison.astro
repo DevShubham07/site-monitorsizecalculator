@@ -10,6 +10,7 @@
  */
 import Base from "../layouts/Base.astro";
 import JsonLd from "../components/JsonLd.astro";
+import SizeCalculator from "../components/SizeCalculator.astro";
 import { dimensionsFromDiagonal, roundHalfUp2 } from "../lib/screen-math";
 
 function fmt(n: number): string {
@@ -64,6 +65,10 @@ const description =
     Every common monitor diagonal, side by side — width, height and area, computed for the ratio
     each size conventionally ships at.
   </p>
+
+  <section id="tool" aria-label="Size calculator" class="mt-8">
+    <SizeCalculator prefillDiagonal={27} prefillRatio="16:9" />
+  </section>
 
   <div
     role="region"
@@ -150,7 +155,7 @@ const description =
 
     <p>
       Want to compare your own diagonal and ratio? Use the
-      <a href="/#tool" class="text-(--color-accent) underline underline-offset-2 hover:decoration-2">calculator above</a>,
+      <a href="#tool" class="text-(--color-accent) underline underline-offset-2 hover:decoration-2">calculator above</a>,
       or see dedicated breakdowns for the
       <a href="/27-inch-monitor-dimensions/" class="text-(--color-accent) underline underline-offset-2 hover:decoration-2">27 inch monitor</a>
       and the

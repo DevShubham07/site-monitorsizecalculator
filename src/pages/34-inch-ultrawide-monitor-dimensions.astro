@@ -6,6 +6,7 @@
  */
 import Base from "../layouts/Base.astro";
 import JsonLd from "../components/JsonLd.astro";
+import SizeCalculator from "../components/SizeCalculator.astro";
 import { dimensionsFromDiagonal, roundHalfUp2 } from "../lib/screen-math";
 
 function fmt(n: number): string {
@@ -53,6 +54,10 @@ const description =
     different resolution than the nominal 21:9 (see the honesty note on the home page).
   </p>
 
+  <section id="tool" aria-label="Size calculator" class="mt-8">
+    <SizeCalculator prefillDiagonal={34} prefillRatio="21:9" />
+  </section>
+
   <article class="prose-custom mt-10 max-w-none space-y-5 text-(--color-fg-muted)">
     <p>
       A 34-inch, 21:9 ultrawide monitor measures {fmt(d34.widthIn)} in ({fmt(d34.widthCm)} cm) wide
@@ -79,7 +84,7 @@ const description =
     </p>
     <p>
       Comparing this to other sizes, or want your own numbers? Try the
-      <a href="/#tool" class="text-(--color-accent) underline underline-offset-2 hover:decoration-2">calculator above</a>
+      <a href="#tool" class="text-(--color-accent) underline underline-offset-2 hover:decoration-2">calculator above</a>
       with a custom ratio, see the
       <a href="/32-inch-monitor-dimensions/" class="text-(--color-accent) underline underline-offset-2 hover:decoration-2">32 inch monitor dimensions</a>
       page for a standard 16:9 alternative at similar width, or the full

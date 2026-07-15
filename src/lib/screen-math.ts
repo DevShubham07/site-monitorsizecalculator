@@ -93,5 +93,9 @@ export function ppi(pxW: number, pxH: number, diagonalIn: number): number {
 export function roundHalfUp2(value: number): number {
   if (!Number.isFinite(value)) return value;
   const sign = value < 0 ? -1 : 1;
-  return (sign * Math.round((Math.abs(value) + Number.EPSILON) * 100)) / 100;
+  // Proportional epsilon: a bare `+ Number.EPSILON` is a no-op for values
+  // whose ULP exceeds EPSILON (≳100, e.g. cm² areas in the thousands), which
+  // would let an exact x.xx5 tie round DOWN, violating the spec §4 half-up
+  // rule. Scaling by (1 + EPSILON) keeps the nudge magnitude-relative.
+  return (sign * Math.round(Math.abs(value) * 100 * (1 + Number.EPSILON))) / 100;
 }

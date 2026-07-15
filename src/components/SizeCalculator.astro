@@ -21,6 +21,11 @@ export interface Props {
 // (FAQ Q1, the primary landing page, most acceptance pairs). Default ratio
 // (16:9) and default unit (in) ARE spec-mandated (§10 F-10: "defaults (in, 16:9)").
 const { prefillDiagonal = 27, prefillRatio = "16:9" } = Astro.props;
+// Landing pages pass explicit prefill props — there, the page's size/ratio
+// must win over a returning visitor's persisted ratio (spec §2 "pre-filled to
+// the page's size/ratio"); on the home page (no props) persistence wins (F-10).
+const prefillExplicit =
+  Astro.props.prefillDiagonal !== undefined || Astro.props.prefillRatio !== undefined;
 
 // F-07 / F-12 — the hard-coded size/ratio conventions from spec §5, shared
 // between the comparison table and the quick-select chips (single source).
@@ -53,7 +58,12 @@ const comparisonData = COMPARISON_ROWS.map(({ diagonal, ratio }) => {
 });
 ---
 
-<div id="msc-calculator" data-prefill-diagonal={prefillDiagonal} data-prefill-ratio={prefillRatio}>
+<div
+  id="msc-calculator"
+  data-prefill-diagonal={prefillDiagonal}
+  data-prefill-ratio={prefillRatio}
+  data-prefill-explicit={String(prefillExplicit)}
+>
   <div class="grid gap-6 md:grid-cols-2">
     <!-- ══════════ Inputs ══════════ -->
     <div class="space-y-5">
@@ -399,7 +409,11 @@ const comparisonData = COMPARISON_ROWS.map(({ diagonal, ratio }) => {
 
     const prefs = loadPrefs();
     if (prefs.unit === "in" || prefs.unit === "cm") unit = prefs.unit;
+    // Explicit page prefill (landing pages) pins the ratio — persisted prefs
+    // must not clobber the page's advertised size/ratio (spec §2).
+    const prefillExplicit = root.dataset.prefillExplicit === "true";
     if (
+      !prefillExplicit &&
       prefs.ratioPreset &&
       (prefs.ratioPreset === "custom" || prefs.ratioPreset in RATIO_PRESETS)
     ) {

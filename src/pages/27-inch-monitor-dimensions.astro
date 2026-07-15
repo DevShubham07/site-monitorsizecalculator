@@ -6,6 +6,7 @@
  */
 import Base from "../layouts/Base.astro";
 import JsonLd from "../components/JsonLd.astro";
+import SizeCalculator from "../components/SizeCalculator.astro";
 import { dimensionsFromDiagonal, ppi as computePpi, roundHalfUp2 } from "../lib/screen-math";
 
 function fmt(n: number): string {
@@ -55,6 +56,10 @@ const description =
     ship at. Diagonal is the active display area only — bezel excluded.
   </p>
 
+  <section id="tool" aria-label="Size calculator" class="mt-8">
+    <SizeCalculator prefillDiagonal={27} prefillRatio="16:9" />
+  </section>
+
   <article class="prose-custom mt-10 max-w-none space-y-5 text-(--color-fg-muted)">
     <p>
       A 27-inch monitor is one of the most common desktop sizes sold today, and at the standard
@@ -87,7 +92,7 @@ const description =
     <p>
       Want the numbers for a different size, or to see how 27 inches stacks up against other common
       diagonals side by side? Use the
-      <a href="/#tool" class="text-(--color-accent) underline underline-offset-2 hover:decoration-2">calculator above</a>
+      <a href="#tool" class="text-(--color-accent) underline underline-offset-2 hover:decoration-2">calculator above</a>
       to try your own diagonal and ratio, check the
       <a href="/24-inch-monitor-dimensions/" class="text-(--color-accent) underline underline-offset-2 hover:decoration-2">24 inch monitor dimensions</a>
       page for the next size down, the

@@ -8,6 +8,7 @@
  */
 import Base from "../layouts/Base.astro";
 import JsonLd from "../components/JsonLd.astro";
+import SizeCalculator from "../components/SizeCalculator.astro";
 import { ppi as computePpi, roundHalfUp2 } from "../lib/screen-math";
 
 function fmt(n: number): string {
@@ -38,6 +39,10 @@ const description =
     Pixels per inch (PPI) — not diagonal size — is what actually determines how sharp a monitor
     looks. Here's how it's calculated, with real examples, and where to compute your own.
   </p>
+
+  <section id="tool" aria-label="Size calculator" class="mt-8">
+    <SizeCalculator prefillDiagonal={27} prefillRatio="16:9" />
+  </section>
 
   <div
     role="region"
@@ -90,7 +95,7 @@ const description =
     </p>
     <p>
       To calculate PPI for your own monitor or a size you're considering, head to the
-      <a href="/#tool" class="text-(--color-accent) underline underline-offset-2 hover:decoration-2">calculator above</a>
+      <a href="#tool" class="text-(--color-accent) underline underline-offset-2 hover:decoration-2">calculator above</a>
       and fill in the diagonal, aspect ratio, and — in the optional resolution fields — the
       horizontal and vertical pixel counts. PPI appears immediately alongside width, height and
       area, with no page reload. We keep the calculator to a single instance on that page (spec

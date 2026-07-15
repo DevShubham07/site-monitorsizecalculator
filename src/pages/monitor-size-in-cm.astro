@@ -6,6 +6,7 @@
  */
 import Base from "../layouts/Base.astro";
 import JsonLd from "../components/JsonLd.astro";
+import SizeCalculator from "../components/SizeCalculator.astro";
 import { dimensionsFromDiagonal, roundHalfUp2 } from "../lib/screen-math";
 
 function fmt(n: number): string {
@@ -51,6 +52,10 @@ const description =
     Every common monitor diagonal converted to centimetres, with the physical width, height and
     area that go with it.
   </p>
+
+  <section id="tool" aria-label="Size calculator" class="mt-8">
+    <SizeCalculator prefillDiagonal={27} prefillRatio="16:9" />
+  </section>
 
   <div
     role="region"
@@ -113,7 +118,7 @@ const description =
     </p>
     <p>
       Need a size that isn't in the table, or want to enter a custom aspect ratio? Use the
-      <a href="/#tool" class="text-(--color-accent) underline underline-offset-2 hover:decoration-2">calculator above</a>,
+      <a href="#tool" class="text-(--color-accent) underline underline-offset-2 hover:decoration-2">calculator above</a>,
       which converts between inches and centimetres live as you type. For size-specific detail, see
       the
       <a href="/24-inch-monitor-dimensions/" class="text-(--color-accent) underline underline-offset-2 hover:decoration-2">24 inch monitor dimensions</a>

@@ -6,6 +6,7 @@
  */
 import Base from "../layouts/Base.astro";
 import JsonLd from "../components/JsonLd.astro";
+import SizeCalculator from "../components/SizeCalculator.astro";
 import { dimensionsFromDiagonal, ppi as computePpi, roundHalfUp2 } from "../lib/screen-math";
 
 function fmt(n: number): string {
@@ -54,6 +55,10 @@ const description =
     Diagonal is the active display area only, bezel excluded.
   </p>
 
+  <section id="tool" aria-label="Size calculator" class="mt-8">
+    <SizeCalculator prefillDiagonal={32} prefillRatio="16:9" />
+  </section>
+
   <article class="prose-custom mt-10 max-w-none space-y-5 text-(--color-fg-muted)">
     <p>
       A 32-inch, 16:9 monitor measures {fmt(d32.widthIn)} in ({fmt(d32.widthCm)} cm) wide by{" "}
@@ -80,7 +85,7 @@ const description =
     </p>
     <p>
       Comparing sizes or want the numbers for your own diagonal? Try the
-      <a href="/#tool" class="text-(--color-accent) underline underline-offset-2 hover:decoration-2">calculator above</a>,
+      <a href="#tool" class="text-(--color-accent) underline underline-offset-2 hover:decoration-2">calculator above</a>,
       see the
       <a href="/27-inch-monitor-dimensions/" class="text-(--color-accent) underline underline-offset-2 hover:decoration-2">27 inch monitor dimensions</a>
       page for the next size down, the
